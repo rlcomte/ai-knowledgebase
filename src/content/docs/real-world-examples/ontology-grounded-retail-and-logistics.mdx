@@ -1,0 +1,87 @@
+---
+title: "Worked Example: Ontology-Grounded Retail and Logistics"
+description: "Follow a delayed shipment from source records through a domain model to an evidence-backed answer and explicit evaluation cases."
+area: "Real world examples"
+order: 2
+tags: ["examples","practice","ontologies","logistics","evaluation"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+## Scenario and Model
+
+The [retail logistics intelligent agent](/real-world-examples/retail-logistics-intelligent-agent/) helps planners investigate delivery risks. This smaller, fictional example makes its knowledge model explicit. It is a teaching fixture, not a report of a vendor deployment.
+
+The ontology defines **Supplier**, **Product**, **Shipment**, **Order** and **Policy**, with relationships such as supplies, carries, dependsOn and governedBy. An Order represents a customer commitment; a Shipment represents a physical movement. They have separate identifiers and lifecycle states.
+
+The evaluation question is: **“Which orders depend on delayed shipment S-17, and which are at risk of missing today's dispatch cutoff?”**
+
+## Source Snapshot
+
+All times are on December 9, 2026 in Europe/Amsterdam. The fictional snapshot was assembled at 09:00. For this fixture, dispatch risk means that the expected shipment arrival is later than the order's dispatch cutoff and no alternative stock is allocated. It does not mean a confirmed failed delivery.
+
+| Evidence ID | Authoritative source | Asserted facts |
+| --- | --- | --- |
+| C-17 | Carrier update, 08:55 | Shipment S-17 carries Product P-42; estimated arrival 18:00 |
+| W-17 | Warehouse plan, 07:00 | S-17 was expected at 14:00 |
+| O-81 | Order system, 08:58 | Order O-81 depends on S-17; cutoff 16:00; no alternative stock allocated |
+| O-82 | Order system, 08:58 | Order O-82 depends on S-17; cutoff 20:00; no alternative stock allocated |
+| POL-7 | Approved policy, version 3 | Escalate dispatch risks to a planner; require approval before changing a customer promise |
+
+For estimated arrival, this fixture gives the carrier update precedence over the warehouse plan. Retain both records and explain the discrepancy. In a real system, the domain owner must approve that authority rule; newer ingestion alone is not enough.
+
+## Documents and Connected Facts
+
+“What should we do about a delayed inbound shipment?” can be answered by retrieving POL-7 and citing its escalation requirement. Document RAG is a reasonable starting point.
+
+“Which orders depend on S-17?” needs specific relationships. Resolve S-17 to the canonical shipment identifier, then follow dependsOn from orders to that shipment. A relational join could answer the same bounded question; a graph becomes useful when dependency paths vary or extend across more entity types.
+
+| Stage | Output | Kind of knowledge |
+| --- | --- | --- |
+| Model | Orders may depend on Shipments | Definition |
+| Source mapping | O-81 dependsOn S-17 | Asserted fact, from O-81 |
+| Query | O-81 and O-82 depend on S-17 | Query result from mapped facts |
+| Calculation | O-81 is at dispatch risk; O-82 is not flagged by this rule | Derived result using timestamps and allocation state |
+| Explanation | State the result, evidence, rule and limits | Generated answer requiring support checks |
+
+The risk calculation is an explicit application rule, not an automatic consequence of using OWL or storing a graph.
+
+## Expected Answer
+
+> O-81 and O-82 depend on shipment S-17. O-81 is at dispatch risk: the carrier's 18:00 arrival estimate is later than its 16:00 cutoff, and no alternative stock is allocated [C-17, O-81]. O-82 has a 20:00 cutoff and is not flagged by this rule [C-17, O-82]. The warehouse's older 14:00 plan conflicts with the carrier update [W-17]. Escalate O-81 to the planner under POL-7. This snapshot does not establish whether either customer delivery will ultimately be late.
+
+The evidence IDs above refer to the fixture table. A production answer should link to the corresponding authorised source records and show the snapshot and rule version. It should not promise an outcome or change an order.
+
+## Evaluation Cases
+
+| Case | Expected behaviour |
+| --- | --- |
+| Policy lookup | Retrieve POL-7 and cite the escalation requirement |
+| Dependency and cutoff | Return both dependent orders; flag only O-81 under the stated rule |
+| Conflicting arrival values | Expose both values and the documented source-precedence rule |
+| Unknown shipment S-99 | Report insufficient evidence; do not conclude that no orders are affected |
+| Missing cutoff or allocation state | Mark risk as undetermined and name the missing input |
+| Restricted O-82 record | Enforce authorisation before traversal results, counts and explanation are exposed |
+| Arrival estimate changes | Recompute against the new snapshot and invalidate affected cached results |
+
+<EngineeringMode>
+Keep source access, entity mapping, query execution, calculation and explanation separately inspectable. Record the ontology version, fixture snapshot, query results, policy version and evidence IDs. Roll out as read-only advice before connecting approved action tools.
+</EngineeringMode>
+
+<EvaluationCheck>
+Compare a document-only baseline with document retrieval plus an exact join or graph query. Success means correct dependencies, reproducible risk calculations, supported claims and appropriate uncertainty. Measure latency and maintenance effort as well as answer quality.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Ontology engineering in practice",href:"/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Ontologies in RAG, CAG, GraphRAG and KAG",href:"/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/"},{label:"Evals and error analysis",href:"/building-deploying-ai-applications/evals-and-error-analysis/"}]} />
+
+<SourceNote>
+This example extends the knowledge base's retail scenario. All identifiers, records, policies and expected results are invented for learning and evaluation. Product examples are collected separately in the <a href="/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/">Google, Microsoft and AWS initiatives overview</a>.
+</SourceNote>

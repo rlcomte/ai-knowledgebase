@@ -1,0 +1,68 @@
+---
+title: "Ontologie-engineering in de praktijk"
+description: "Bouw een klein, toetsbaar domeinmodel, koppel brondata en houd definities en bewijs onder review."
+area: "Basisprincipes van software engineering"
+order: 4.2
+tags: ["practice","data","ontologies","governance"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 4.2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontologie-engineering">
+Ontologie-engineering omvat het definiëren, toetsen en onderhouden van een gedeeld domeinmodel. De resultaten zijn onder meer definities, identificatoren, relaties, bronkoppelingen en voorbeelden die laten zien welke vragen het model kan beantwoorden.
+</Definition>
+
+## Begin met vragen
+
+Kies een workflow en schrijf enkele **competentievragen**: vragen die het kennismodel moet ondersteunen. Vraag bij retail-logistiek bijvoorbeeld “Welke bestellingen hangen af van zending S-17?” en “Welk beleid geldt voor gekoelde producten?” Bepaal het vereiste antwoord, bewijs en de actualiteit voordat je een opslagsysteem kiest.
+
+1. **Spreek termen af.** Hergebruik goedgekeurde woordenlijsten en modellen waar passend. Bepaal of “leverancier” een juridische organisatie, een account of een rol betekent.
+2. **Modelleer het minimum.** Definieer de noodzakelijke typen, relatierichtingen en eigenschappen, met voorbeelden en tegenvoorbeelden. Probeer niet de hele onderneming te beschrijven.
+3. **Koppel de bronnen.** Verbind bronidentificatoren met domeinidentificatoren. Bewaar oorspronkelijke waarden en onzekere matches; voeg entiteiten niet samen omdat namen op elkaar lijken.
+4. **Valideer en beoordeel.** Test bronkoppelingen, verplichte velden en representatieve queries. Domeinexperts keuren definities en geëxtraheerde kandidaatfeiten afzonderlijk goed.
+5. **Publiceer een versie.** Leg eigenaren, ingangsdatums, herkomst en toegangsregels vast. Identificeer welke indexen, queries en applicaties van elke definitie afhangen.
+6. **Wijzig doelgericht.** Test migraties en herverwerking wanneer betekenissen veranderen. Monitor niet-gekoppelde records, verbroken relaties en regressies in de competentievragen.
+
+## Standaarden naar doel
+
+| Standaard | Gebruik |
+| --- | --- |
+| RDF | Uitspraken weergeven als subject–predicaat–object-triples met gedeelde identificatoren |
+| RDFS | Basisklassen, subklasserelaties en eigenschappen definiëren |
+| OWL | Formele logische axioma's uitdrukken en inferentie ondersteunen |
+| SKOS | Conceptstelsels, meertalige labels en koppelingen tussen woordenlijsten beheren |
+| SPARQL | RDF-data en graafpatronen bevragen |
+| SHACL | RDF-data valideren tegen expliciete shapes en voorwaarden |
+
+Dit zijn mogelijkheden om uit te kiezen, geen verplichte stack. Een implementatie met een property graph kan de applicatievragen ondersteunen zonder RDF of OWL. Controleer welke semantiek en uitwisselformaten een product werkelijk implementeert voordat je overdraagbaarheid aanneemt.
+
+## Redeneren en valideren
+
+Uit “GekoeldeZending is een subklasse van Zending” en “S-17 is een GekoeldeZending” kan een redeneersysteem afleiden dat S-17 een Zending is. Dat controleert de aankomsttijd niet en bewijst niet dat het bronrecord klopt.
+
+Een SHACL-shape kan voor elk geselecteerd zendingsrecord precies één aankomsttijd met het verwachte datatype vereisen. Een ontbrekende tijd levert dan een validatieresultaat op. OWL-declaraties voor domein en bereik ondersteunen daarentegen type-inferentie; behandel ze niet als validatieregels voor databasevelden.
+
+Operationele beslissingen vragen aanvullende logica. Of een aankomst te laat is, hangt af van een afsluittijd, tijdzone en relevante momentopname. Documenteer deze invoer en voer de berekening uit in een query of deterministische regel.
+
+<EngineeringMode>
+Houd het model, de mappingcode en voorbeelddata samen beoordeelbaar. Geef gegenereerde voorstellen een reviewstatus en voorkom dat niet-goedgekeurde wijzigingen stilzwijgend retrieval of toolgedrag veranderen. Bewaar de modelversie en brontijdstippen in antwoordtraces.
+</EngineeringMode>
+
+<EvaluationCheck>
+Voer de competentievragen uit op een kleine testdataset met een geldig record, een ontbrekende tijd, een onzekere entiteitsmatch en een tegenstrijdige bronwaarde. Controleer dat elke fout zichtbaar is en dat een definitiewijziging leidt tot review van afhankelijke queries.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Ontologieën en kennisrepresentatie",href:"/nl/software-engineering-fundamentals/ontologies-and-knowledge-representation/"},{label:"Retail-logistiek met ontologie-grounding",href:"/nl/real-world-examples/ontology-grounded-retail-and-logistics/"},{label:"Initiatieven voor bedrijfsontologieën en context",href:"/nl/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/"}]} />
+
+<SourceNote>
+Standaarden: <a href="https://www.w3.org/TR/rdf11-primer/">RDF-inleiding</a>, <a href="https://www.w3.org/TR/rdf-schema/">RDFS</a>, <a href="https://www.w3.org/TR/owl2-overview/">OWL 2</a>, <a href="https://www.w3.org/TR/skos-primer/">SKOS</a>, <a href="https://www.w3.org/TR/sparql11-query/">SPARQL</a> en <a href="https://www.w3.org/TR/shacl/">SHACL</a>. De workflow en retailvoorbeelden zijn engineeringrichtlijnen van deze kennisbank.
+</SourceNote>

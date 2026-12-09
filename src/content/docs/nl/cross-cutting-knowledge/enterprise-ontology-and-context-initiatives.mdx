@@ -1,0 +1,69 @@
+---
+title: "Initiatieven voor bedrijfsontologieën en context: Google, Microsoft en AWS"
+description: "Een gedateerde vergelijking van Google Knowledge Catalog, Microsoft Fabric IQ en AWS Context, met bijbehorende graafretrieval."
+area: "Overkoepelende kennis"
+order: 7
+tags: ["reference","architecture","ontologies","governance"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 7
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+## Waarom deze initiatieven ertoe doen
+
+Google, Microsoft en Amazon Web Services ontwikkelen gedeelde bedrijfscontext voor AI-agents: bedrijfstermen, relaties, bewijs en beheerde toegang. De onderstaande initiatieven behandelen verschillende onderdelen van dat probleem. Een automatisch geëxtraheerde graaf, een semantische catalogus en een expliciet opgestelde ontologie bieden verschillende garanties.
+
+**Beoordeeld op 9 december 2026.** De releasestatus geldt voor de genoemde mogelijkheid, niet voor elke functie binnen de productfamilie. Dit is een vergelijking voor leren, geen inkoopranglijst.
+
+## Google: Knowledge Catalog en Spanner Graph
+
+[Knowledge Catalog](https://cloud.google.com/blog/products/data-analytics/introducing-the-google-cloud-knowledge-catalog), geïntroduceerd op 22 april 2026, brengt bedrijfsmetadata en zakelijke context samen. De aankondiging onderscheidt algemeen beschikbare aggregatie en semantisch zoeken van previewfuncties zoals automatische contextcuratie en relatie-extractie. Behandel het als een laag voor context en semantische ontdekking; de naam impliceert geen OWL-redeneren.
+
+Voor graafretrieval biedt [Spanner Graph](https://docs.cloud.google.com/architecture/gen-ai-graphrag-spanner) een afzonderlijk architectuurvoorbeeld dat graafqueries en vector search combineert. Googles [uitwerking van maart 2025](https://cloud.google.com/blog/products/databases/using-spanner-graph-with-langchain-for-graphrag/) demonstreert dit patroon. Dit bewijst niet dat Knowledge Catalog en Spanner samen één automatisch geconfigureerde ontologiepipeline vormen.
+
+## Microsoft: Fabric IQ-ontologie en Foundry IQ
+
+[Fabric IQ](https://learn.microsoft.com/en-us/fabric/iq/overview) bevat een ontologie-item voor bedrijfstypen, eigenschappen, relaties en regels. Microsoft documenteert ontologie als **preview**. De [Foundry IQ-integratie](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-agent-foundry-iq), eveneens in preview, stelt een Fabric-ontologie beschikbaar als kennisbron voor een agent. Dit illustreert expliciete bedrijfsmodellering gekoppeld aan bedrijfsdata.
+
+[Microsoft GraphRAG](https://microsoft.github.io/graphrag/) is een afzonderlijk project voor graafgebaseerde retrieval. Onderscheid dit project van de ontologie in Fabric IQ en van GraphRAG als algemeen architectuurpatroon. De namen betekenen niet dat ze dezelfde modellerings- of redeneermogelijkheden bieden.
+
+## Amazon: AWS Context, Ontology Accelerator en Bedrock GraphRAG
+
+[AWS Context](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/) werd algemeen beschikbaar op 1 december 2026. Het levert gedeelde bedrijfscontext en MCP-toegang voor agents. Dezelfde aankondiging vermeldt de **ontologiemogelijkheden als preview**.
+
+De [Context Ontology Accelerator](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-context--ontology-accelarator-generally-available/), aangekondigd op 31 juli 2026, biedt een opensourceroute naar door AI voorgestelde en door experts beoordeelde ontologieën. Het deploymentmodel verschilt van een beheerde dienst.
+
+[Bedrock Knowledge Bases GraphRAG](https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/) werd algemeen beschikbaar op 7 maart 2025 en gebruikt Neptune Analytics voor graaf- en vectorretrieval. Een geëxtraheerde entiteitsgraaf vormt op zichzelf geen goedgekeurde domeinontologie.
+
+## Verantwoordelijkheden vergelijken
+
+Gebruik deze tabel als leeswijzer. Hij groepeert gedocumenteerde rollen en beweert niet dat functies gelijkwaardig zijn of één uitwisselformaat delen.
+
+| Vraag | Google | Microsoft | AWS |
+| --- | --- | --- | --- |
+| Waar staat de zakelijke betekenis? | Metadata en semantische context in Knowledge Catalog | Fabric IQ-ontologie | AWS Context; ontologiemogelijkheid in preview |
+| Welk graafretrievalvoorbeeld bestudeer ik? | Spanner GraphRAG-architectuur | Microsoft GraphRAG-project | Bedrock Knowledge Bases GraphRAG |
+| Welke modelleringsworkflow bekijk ik? | Catalogusverrijking en curatie | Ontologie opstellen en data binden | Expertreview in Ontology Accelerator |
+| Wat controleer ik vóór toepassing? | Releasestatus per functie en connectordekking | Previewbeperkingen en bronpermissies | Beheerde versus zelf uitgerolde onderdelen en ontologiepreview |
+
+Vraag bij elke aanpak wie definities goedkeurt, hoe entiteitsidentiteit wordt bepaald, waar brongezag en actualiteit zijn vastgelegd en hoe permissies behouden blijven bij joins, graafuitbreiding en caching. Controleer of regels beschrijvende metadata, uitvoerbare logica of formele axioma's zijn. Productnamen beantwoorden deze architectuurvragen niet.
+
+## Een praktische leesroute
+
+Lees de [ontologiebasis](/nl/software-engineering-fundamentals/ontologies-and-knowledge-representation/) en daarna de [retrievalvergelijking](/nl/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/). Gebruik de [retailtestdataset](/nl/real-world-examples/ontology-grounded-retail-and-logistics/) om elk initiatief dezelfde vragen te stellen: kan het afhankelijkheden identificeren, tegenstrijdig bewijs uitleggen en een beslissing reproduceren met expliciete definities?
+
+<EvaluationCheck>
+Controleer vóór gebruik de actuele documentatie, status, ondersteunde bronnen, het toegangsmodel en de operationele grenzen. Test met eigen beantwoordbare en onbeantwoordbare vragen. Nauwkeurigheidsclaims van leveranciers vervangen geen applicatiespecifieke evaluatie.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Kennisbanken, kennisgrafen en semantische lagen",href:"/nl/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/"},{label:"Ontologie-engineering in de praktijk",href:"/nl/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Ontologieën in RAG, CAG, GraphRAG en KAG",href:"/nl/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/"}]} />
+
+<SourceNote>
+De initiatieven zijn beperkt tot Google, Microsoft en AWS. Links bij elke beschrijving verwijzen naar eigen aankondigingen of documentatie. De vergelijking en evaluatievragen zijn een synthese van deze kennisbank; beschikbaarheid kan na de beoordelingsdatum veranderen.
+</SourceNote>

@@ -1,0 +1,63 @@
+---
+title: "Ontologieën in RAG, CAG, GraphRAG en KAG"
+description: "Vergelijk retrieval, gecachete context, graaftraversal en kennisgestuurde generatie, en bepaal waar expliciete domeinbetekenis helpt."
+area: "AI-applicaties bouwen en uitrollen"
+order: 11.2
+tags: ["architecture","data","ontologies","evaluation"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 11.2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontologiegestuurde grounding">
+Ontologiegestuurde grounding gebruikt expliciete domeinconcepten en relaties om vragen te interpreteren, bewijs te selecteren, queries uit te voeren of antwoorden te controleren. Een ontologie kan verschillende groundingarchitecturen ondersteunen. Ze schrijft geen enkele retrievalmethode voor en neemt de noodzaak van bewijsevaluatie niet weg.
+</Definition>
+
+## Wat de termen betekenen
+
+**RAG — retrieval-augmented generation:** haal bij een vraag relevante passages of records op en geef ze aan het model. Retrieval kan trefwoorden, vectoren, filters, SQL of een combinatie gebruiken. Een ontologie kan entiteitskoppeling, query-uitbreiding en metadataselectie verbeteren.
+
+**CAG — cache-augmented generation:** op deze pagina betekent dit dat een afgebakende hoeveelheid referentiekennis vooraf in de modelcontext wordt geladen en de gecachete verwerking wordt hergebruikt bij meerdere vragen. Dit past bij herhaalde vragen over relatief stabiel materiaal. Het verschilt van het cachen van voltooide antwoorden. Contextcaching door een provider maakt dit mogelijk, maar garandeert geen volledige of correcte antwoorden.
+
+**GraphRAG — retrieval-augmented generation met grafen:** gebruik graafstructuur bij bewijsselectie, bijvoorbeeld door vanuit een gevonden zending producten en afhankelijke bestellingen te volgen. Implementaties verschillen: sommige benadrukken traversal, andere graafsamenvattingen. Het algemene patroon en Microsofts project met de naam GraphRAG zijn geen uitwisselbare specificaties.
+
+**KAG — knowledge-augmented generation:** een term voor benaderingen die expliciete kennismodellen, gestructureerde queries of redeneren in generatie integreren. Het is geen enkele interoperabele standaard. Hier beschrijft het de bredere ontwerpgedachte. We nemen niet aan dat de initiatieven in deze kennisbank een specifiek KAG-framework implementeren.
+
+## Een aanpak kiezen
+
+| Aanpak | Geschikte beginsituatie | Actualiteit en schaal | Kosten en onderhoud | Bijdrage van een ontologie |
+| --- | --- | --- | --- | --- |
+| RAG | Bewijs in veel documenten vinden | Indexen bijwerken bij bronwijzigingen | Ingestie, retrieval en ranking per vraag | Gedeelde termen, entiteitsbewuste filters |
+| CAG | Herhaalde vragen over een afgebakend handboek | Context moet passen; vernieuwen of ongeldig maken bij wijzigingen | Contextvoorbereiding, cacheopslag en cachemissers | Compacte definities naast het handboek |
+| GraphRAG | Afhankelijkheden tussen verbonden records volgen | Entiteiten en relaties actueel houden | Extractie, identiteitsmapping en graafqueries | Getypeerde relaties en toegestane paden |
+| Kennisgestuurde generatie / KAG | Bewijs combineren met expliciete domeinlogica | Model, mappings, regels en data samen onderhouden | Meer modellering en query-orkestratie | Gedeelde semantiek en inspecteerbare afleidingen |
+
+Deze benaderingen kunnen samengaan. Een assistent kan goedgekeurde definities cachen, beleidsteksten ophalen en actuele zendingsrelaties bevragen binnen hetzelfde verzoek. Ontologieën zijn optioneel voor gewone RAG en CAG. Ook graafretrieval vereist geen formele OWL-ontologie.
+
+## Een concrete vraag
+
+“Welke bestellingen lopen risico doordat zending S-17 vertraagd is?” vereist een exacte zendingsidentiteit en actuele afhankelijkheden. Alleen paragrafen over vertragingen ophalen kan bestellingen missen. Een graaftraversal of relationele join kan afhankelijkheden vinden, een deterministische berekening kan tijdstippen met afsluittijden vergelijken en documentretrieval kan het toepasselijke beleid leveren. Het model legt vervolgens het bewijs uit.
+
+Een gecachet handboek levert geen actuele zendingsstatus. Een graaf doorlopen bewijst niet dat de relaties kloppen. Formele inferentie maakt een tijdstempel niet actueel. Kies elk mechanisme voor de verantwoordelijkheid die het daadwerkelijk vervult.
+
+<EngineeringMode>
+Benchmark eerst de eenvoudigste toereikende baseline. Meet antwoordonderbouwing, nauwkeurigheid van entiteitskoppeling, relatiedekking, actualiteit, latentie en totale kosten. Scheid gecachete context naar toegangsbereik en bronversie; handhaaf permissies tijdens retrieval en graafuitbreiding. Bewaar het bewijspad in het uiteindelijke antwoord.
+</EngineeringMode>
+
+<EvaluationCheck>
+Gebruik dezelfde vragen en bronmomentopname voor alternatieven. Neem directe opzoekvragen, een afhankelijkheid over meerdere stappen, gewijzigd beleid, tegenstrijdige feiten en een onbekend antwoord op. Vergelijk uitkomsten zonder aan te nemen dat meer structuur elke vraag verbetert.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Grounding en RAG",href:"/nl/building-deploying-ai-applications/grounding-and-rag/"},{label:"Context engineering",href:"/nl/building-deploying-ai-applications/context-engineering/"},{label:"Retail-logistiek met ontologie-grounding",href:"/nl/real-world-examples/ontology-grounded-retail-and-logistics/"},{label:"Initiatieven voor bedrijfsontologieën en context",href:"/nl/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/"}]} />
+
+<SourceNote>
+Implementatiereferenties: <a href="https://ai.google.dev/gemini-api/docs/caching">Google-contextcaching</a>, <a href="https://docs.cloud.google.com/architecture/gen-ai-graphrag-spanner">Google Spanner GraphRAG-architectuur</a>, <a href="https://microsoft.github.io/graphrag/">Microsoft GraphRAG</a> en <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-build-graphs-build.html">Bedrock Knowledge Bases met Neptune Analytics</a>. De vergelijking biedt engineeringrichtlijnen, geen prestatieranglijst van leveranciers.
+</SourceNote>

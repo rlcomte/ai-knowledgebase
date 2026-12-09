@@ -1,0 +1,70 @@
+---
+title: "Ontologieën en kennisrepresentatie"
+description: "Maak domeinconcepten, relaties en aannames expliciet zodat mensen en AI-systemen kennis consistent interpreteren."
+area: "Basisprincipes van software engineering"
+order: 4.1
+tags: ["foundation","data","ontologies"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 4.1
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontologie">
+Een ontologie is een expliciet model van de concepten in een domein, hun relaties en de aannames die hun betekenis bepalen. Het helpt mensen en software definities te delen: wat een zending is, welke organisatie een product levert en hoe een zending samenhangt met een bestelling. Formele ontologieën kunnen ook axioma's bevatten waaruit een redeneersysteem conclusies afleidt.
+</Definition>
+
+## De bouwstenen
+
+| Element | Doel | Retailvoorbeeld |
+| --- | --- | --- |
+| Klasse of type | Een categorie van dingen | Product, Leverancier, Zending |
+| Individu of instantie | Een specifiek ding | Zending S-17 |
+| Relatie | Verbindt dingen met een vastgelegde betekenis | Zending S-17 vervoert Product P-42 |
+| Data-eigenschap | Beschrijft een waarde | Zending S-17 heeft een verwachte aankomsttijd |
+| Axioma | Legt een logische voorwaarde vast | Elke GekoeldeZending is een Zending |
+
+De definities van een ontologie en de feiten die deze definities gebruiken, zijn verschillende lagen. Het definiëren van Leverancier identificeert nog niet alle leveranciers. Het definiëren van een bezorgrelatie bewijst niet dat een bezorging heeft plaatsgevonden. Zie [kennisbanken en kennisgrafen](/nl/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/) voor de samenhang tussen deze lagen.
+
+## Verwante modellen
+
+| Model | Hoofddoel | Aandachtspunt |
+| --- | --- | --- |
+| Gecontroleerde woordenlijst | Termen en labels afspreken | Gedeelde woorden kunnen relaties nog onduidelijk laten |
+| Taxonomie | Categorieën hiërarchisch ordenen | Een categoriehiërarchie beschrijft niet elke domeinrelatie |
+| Databaseschema | Opslagstructuren en integriteitsregels definiëren | Tabelnamen en sleutels kunnen de zakelijke betekenis impliciet laten |
+| Ontologie | Domeinbetekenis en relaties expliciet definiëren | Meer modellering en afstemming vragen meer onderhoud |
+
+Deze modellen overlappen. Een praktische ontologie kan een bestaande woordenlijst, taxonomie of schema hergebruiken. Een klein, gedocumenteerd model kan voldoende zijn. Geavanceerde formele logica is zinvol wanneer de applicatie de semantiek nodig heeft en kan onderhouden.
+
+## Waarom dit ertoe doet voor AI
+
+Een model kan “klant”, “koper” en “account” als verwante woorden behandelen, terwijl de organisatie verschillende rollen bedoelt. Expliciete definities helpen retrieval en tools bepalen naar welke rol een vraag verwijst. Ze geven engineers ook iets concreets om te beoordelen wanneer antwoorden uit systemen elkaar tegenspreken.
+
+Een ontologie maakt geëxtraheerde feiten niet automatisch waar en gegenereerde antwoorden niet automatisch correct. Formele consistentie, bronbetrouwbaarheid, volledigheid van data en antwoordonderbouwing vragen afzonderlijke controles. Binnen de openwereldsemantiek van OWL is een ontbrekend feit doorgaans onbekend, niet automatisch onwaar. Een eis zoals “wijs een zendingsrecord zonder aankomsttijd af” hoort bij datavalidatie of applicatielogica.
+
+<EngineeringMode>
+Begin met een afgebakende zakelijke beslissing en de vragen die daarvoor nodig zijn. Geef concepten stabiele identificatoren, leg vast wie hun definities beheert en onderscheid goedgekeurde definities van modelsuggesties. Voeg formeel redeneren toe wanneer het een aantoonbaar probleem oplost.
+</EngineeringMode>
+
+<RealExample>
+Een retailer onderscheidt een Product van een fysiek Voorraaditem en een Zending van een klantbestelling. Eén bestelling kan van meerdere zendingen afhangen. Zonder dit onderscheid kan een assistent “de zending is aangekomen” opvatten als bewijs dat de hele bestelling gereed is.
+</RealExample>
+
+<EvaluationCheck>
+Kunnen twee domeinexperts dezelfde voorbeeldrecords consistent classificeren? Kan het systeem het verschil uitleggen tussen een typedefinitie, een feit uit een bron en een afgeleide conclusie? Test zowel een ontbrekend als een tegenstrijdig feit.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Datamodellering en data engineering",href:"/nl/software-engineering-fundamentals/data-modelling-and-data-engineering/"},{label:"Ontologie-engineering in de praktijk",href:"/nl/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Kennisbanken, kennisgrafen en semantische lagen",href:"/nl/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/"}]} />
+
+<SourceNote>
+Deze pagina breidt het basismateriaal uit met kennisrepresentatie. Achtergrond bij standaarden: <a href="https://www.w3.org/TR/owl2-overview/">OWL 2-overzicht</a> en <a href="https://www.w3.org/TR/skos-primer/">SKOS-inleiding</a>. Vervolg met het <a href="/nl/start-here/suggested-learning-paths/#leerpad-ontologieën-en-onderbouwde-kennis">ontologieleerpad</a>.
+</SourceNote>

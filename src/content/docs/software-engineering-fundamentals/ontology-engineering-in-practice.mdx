@@ -1,0 +1,68 @@
+---
+title: "Ontology Engineering in Practice"
+description: "Build a small, testable domain model, map source data to it, and keep definitions and evidence under review."
+area: "Software engineering fundamentals"
+order: 4.2
+tags: ["practice","data","ontologies","governance"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 4.2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontology engineering">
+Ontology engineering is the work of defining, testing and maintaining a shared domain model. Its outputs include definitions, identifiers, relationships, source mappings and examples that show which questions the model can answer.
+</Definition>
+
+## Start with Questions
+
+Choose a workflow and write a few **competency questions**: questions the knowledge model must support. For retail logistics, ask “Which orders depend on shipment S-17?” and “Which policy applies to refrigerated products?” State the required answer, evidence and freshness before choosing a storage engine.
+
+1. **Agree on terms.** Reuse approved glossaries and models where suitable. Resolve whether “supplier” means a legal organisation, an account or a role.
+2. **Model the minimum.** Define the necessary types, relationship directions and properties, with examples and counterexamples. Avoid attempting to describe the entire enterprise.
+3. **Map the sources.** Connect source identifiers to domain identifiers. Preserve original values and ambiguous matches; do not merge entities because names merely look alike.
+4. **Validate and review.** Test source mappings, required fields and representative queries. Domain experts approve definitions and extracted candidate facts separately.
+5. **Publish a version.** Record owners, effective dates, provenance and access rules. Identify which indexes, queries and applications depend on each definition.
+6. **Evolve deliberately.** Test migrations and reprocessing when meanings change. Monitor unmapped records, broken links and regressions in the competency questions.
+
+## Standards by Purpose
+
+| Standard | Use it for |
+| --- | --- |
+| RDF | Represent statements as subject–predicate–object triples with shared identifiers |
+| RDFS | Express basic classes, subclass relationships and property vocabulary |
+| OWL | Express formal logical axioms and support inference |
+| SKOS | Manage concept schemes, multilingual labels and mappings between vocabularies |
+| SPARQL | Query RDF data and graph patterns |
+| SHACL | Validate RDF data against explicit shapes and constraints |
+
+These are capabilities to select, not a mandatory stack. A property-graph implementation may support the application's questions without RDF or OWL. Check which semantics and interchange formats a product actually implements before assuming portability.
+
+## Reasoning and Validation
+
+Given “RefrigeratedShipment is a subclass of Shipment” and “S-17 is a RefrigeratedShipment”, a reasoner can infer that S-17 is a Shipment. This does not verify its arrival timestamp or prove that the source record is accurate.
+
+A SHACL shape can require one arrival timestamp of the expected datatype on each selected shipment record. A missing timestamp then produces a validation result. OWL domain and range declarations instead support type inference; they should not be treated as database field-validation rules.
+
+Operational decisions need additional logic. Whether an arrival is too late depends on a cutoff, a time zone and the relevant snapshot. Document those inputs and execute the calculation in a query or deterministic rule.
+
+<EngineeringMode>
+Keep the model, mapping code and sample data reviewable together. Give generated proposals a review state and prevent unapproved changes from silently altering retrieval or tool behaviour. Retain the model version and source timestamps in answer traces.
+</EngineeringMode>
+
+<EvaluationCheck>
+Run the competency questions against a small fixture containing a valid record, a missing timestamp, an ambiguous entity match and a conflicting source value. Confirm that each failure is visible and that a definition change triggers review of dependent queries.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Ontologies and knowledge representation",href:"/software-engineering-fundamentals/ontologies-and-knowledge-representation/"},{label:"Ontology-grounded retail and logistics",href:"/real-world-examples/ontology-grounded-retail-and-logistics/"},{label:"Enterprise ontology and context initiatives",href:"/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/"}]} />
+
+<SourceNote>
+Standards reference: <a href="https://www.w3.org/TR/rdf11-primer/">RDF primer</a>, <a href="https://www.w3.org/TR/rdf-schema/">RDFS</a>, <a href="https://www.w3.org/TR/owl2-overview/">OWL 2</a>, <a href="https://www.w3.org/TR/skos-primer/">SKOS</a>, <a href="https://www.w3.org/TR/sparql11-query/">SPARQL</a> and <a href="https://www.w3.org/TR/shacl/">SHACL</a>. The workflow and retail examples are this knowledge base's engineering guidance.
+</SourceNote>

@@ -1,0 +1,69 @@
+---
+title: "Enterprise Ontology and Context Initiatives: Google, Microsoft and AWS"
+description: "A dated comparison of Google Knowledge Catalog, Microsoft Fabric IQ and AWS Context, with related graph-retrieval capabilities."
+area: "Cross-cutting knowledge"
+order: 7
+tags: ["reference","architecture","ontologies","governance"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 7
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+## Why These Initiatives Matter
+
+Google, Microsoft and Amazon Web Services are developing shared enterprise context for AI agents: business terms, relationships, evidence and governed access. The initiatives below address different parts of that problem. An automatically extracted graph, a semantic catalog and an explicitly authored ontology have different guarantees.
+
+**Reviewed December 9, 2026.** Release status applies to the named capability, not every feature in its product family. This is a learning comparison, not a procurement ranking.
+
+## Google: Knowledge Catalog and Spanner Graph
+
+[Knowledge Catalog](https://cloud.google.com/blog/products/data-analytics/introducing-the-google-cloud-knowledge-catalog), introduced on April 22, 2026, brings together enterprise metadata and business context. Its announcement separates generally available aggregation and semantic-search capabilities from preview features such as automated context curation and relationship extraction. Treat it as a context and semantic-discovery layer; its name does not imply OWL reasoning.
+
+For graph retrieval, [Spanner Graph](https://docs.cloud.google.com/architecture/gen-ai-graphrag-spanner) provides a separate architectural example combining graph queries and vector search. Google's [March 2025 walkthrough](https://cloud.google.com/blog/products/databases/using-spanner-graph-with-langchain-for-graphrag/) demonstrates this pattern. It is not evidence that Knowledge Catalog and Spanner form one automatically configured ontology pipeline.
+
+## Microsoft: Fabric IQ Ontology and Foundry IQ
+
+[Fabric IQ](https://learn.microsoft.com/en-us/fabric/iq/overview) includes an ontology item for business types, properties, relationships and rules. Microsoft documents ontology as **preview**. Its [Foundry IQ integration](https://learn.microsoft.com/en-us/fabric/iq/ontology/how-to-create-agent-foundry-iq), also in preview, exposes a Fabric ontology as a knowledge source for an agent. This illustrates explicit business modelling connected to enterprise data.
+
+[Microsoft GraphRAG](https://microsoft.github.io/graphrag/) is a separate graph-based retrieval project. Distinguish that project from Fabric IQ's ontology and from GraphRAG as a general architectural pattern; their names do not establish identical modelling or reasoning capabilities.
+
+## Amazon: AWS Context, Ontology Accelerator and Bedrock GraphRAG
+
+[AWS Context](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/) became generally available on December 1, 2026. It provides shared business context and MCP access for agents. The same announcement lists its **ontology capabilities as preview**.
+
+The [Context Ontology Accelerator](https://aws.amazon.com/about-aws/whats-new/2026/07/aws-context--ontology-accelarator-generally-available/), announced July 31, 2026, is an open-source route to AI-drafted, expert-reviewed ontologies. Its deployment model differs from a managed service.
+
+[Bedrock Knowledge Bases GraphRAG](https://aws.amazon.com/about-aws/whats-new/2025/03/amazon-bedrock-knowledge-bases-graphrag-generally-available/) became generally available on March 7, 2025, using Neptune Analytics for graph and vector retrieval. An extracted entity graph does not by itself establish an approved domain ontology.
+
+## Compare Responsibilities
+
+Use this table as a reading guide. It groups documented roles; it does not assert feature parity or a shared interchange format.
+
+| Question | Google | Microsoft | AWS |
+| --- | --- | --- | --- |
+| Where is business meaning represented? | Knowledge Catalog metadata and semantic context | Fabric IQ ontology | AWS Context; ontology capability in preview |
+| Which graph-retrieval example should I study? | Spanner GraphRAG architecture | Microsoft GraphRAG project | Bedrock Knowledge Bases GraphRAG |
+| Which modelling workflow should I inspect? | Catalog enrichment and curation | Ontology authoring and data binding | Ontology Accelerator's expert-review workflow |
+| What must I verify before adoption? | Feature-level release status and connector coverage | Preview constraints and data-source permissions | Managed versus self-deployed scope and ontology preview limits |
+
+For each approach, ask who approves definitions, how entity identity is resolved, where source authority and freshness are recorded, and how permissions survive joins, graph expansion and caching. Check whether rules are descriptive metadata, executable logic or formal axioms. Those are architecture questions that product names cannot settle.
+
+## A Practical Reading Route
+
+Read the [ontology foundations](/software-engineering-fundamentals/ontologies-and-knowledge-representation/), then the [retrieval comparison](/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/). Use the [retail fixture](/real-world-examples/ontology-grounded-retail-and-logistics/) to ask the same questions of each initiative: can it identify dependencies, explain contradictory evidence and reproduce a decision using explicit definitions?
+
+<EvaluationCheck>
+Before relying on a capability, verify its current documentation, status, supported sources, access model and operational limits. Test it with your own answerable and unanswerable questions. Vendor descriptions of accuracy are not a substitute for application-specific evaluation.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Knowledge bases, graphs and semantic layers",href:"/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/"},{label:"Ontology engineering in practice",href:"/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Ontologies in RAG, CAG, GraphRAG and KAG",href:"/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/"}]} />
+
+<SourceNote>
+Initiative coverage is limited to Google, Microsoft and AWS. Links beside each description lead to first-party announcements or documentation. The comparison and evaluation questions are this knowledge base's synthesis; availability can change after the review date.
+</SourceNote>

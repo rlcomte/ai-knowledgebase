@@ -1,0 +1,70 @@
+---
+title: "Ontologies and Knowledge Representation"
+description: "Making domain concepts, relationships and assumptions explicit so people and AI systems can interpret knowledge consistently."
+area: "Software engineering fundamentals"
+order: 4.1
+tags: ["foundation","data","ontologies"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 4.1
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontology">
+An ontology is an explicit model of the concepts in a domain, their relationships and the assumptions that give them meaning. It lets people and software share definitions such as what counts as a shipment, which organisation supplies a product, and how a shipment relates to an order. Formal ontologies can also express axioms from which a reasoner derives conclusions.
+</Definition>
+
+## The Building Blocks
+
+| Element | Purpose | Retail example |
+| --- | --- | --- |
+| Class or type | A category of things | Product, Supplier, Shipment |
+| Individual or instance | A particular thing | Shipment S-17 |
+| Relationship | Connects things with a defined meaning | Shipment S-17 carries Product P-42 |
+| Data property | Describes a value | Shipment S-17 has an estimated arrival time |
+| Axiom | States a logical condition | Every RefrigeratedShipment is a Shipment |
+
+An ontology's definitions and the facts that use those definitions are different layers. Defining Supplier does not identify every supplier, and defining a delivery relationship does not establish that a delivery happened. See [knowledge bases and graphs](/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/) for how these layers connect.
+
+## Related Models
+
+| Model | Main job | What to watch for |
+| --- | --- | --- |
+| Controlled vocabulary | Agree on terms and labels | Shared words alone may leave relationships ambiguous |
+| Taxonomy | Organise categories hierarchically | A category hierarchy does not describe every domain relationship |
+| Database schema | Define stored structures and integrity constraints | Table names and keys may leave business meaning implicit |
+| Ontology | Define domain meaning and relationships explicitly | More modelling and agreement require more maintenance |
+
+These models overlap. A practical ontology can reuse an existing glossary, taxonomy or schema. A small, documented model may be enough; sophisticated formal logic is useful only when the application needs its semantics and can maintain it.
+
+## Why It Matters for AI
+
+A model may treat “customer”, “buyer” and “account” as related words while the business treats them as different roles. Explicit definitions help retrieval and tools resolve which role a question refers to. They also give engineers something concrete to review when answers disagree across systems.
+
+An ontology does not make extracted facts true or generated answers correct. Formal consistency, source accuracy, data completeness and answer support need separate checks. In OWL's open-world semantics, a missing fact is generally unknown; it is not automatically false. A requirement such as “reject a shipment record without an arrival timestamp” belongs in data validation or application logic.
+
+<EngineeringMode>
+Start with a bounded business decision and the questions it requires. Give concepts stable identifiers, record who owns their definitions, and distinguish expert-approved definitions from model suggestions. Add formal reasoning only when it solves a demonstrated problem.
+</EngineeringMode>
+
+<RealExample>
+A retailer distinguishes a Product from a physical StockItem and a Shipment from a customer Order. One order can depend on several shipments. Without those distinctions, an assistant might interpret “the shipment arrived” as evidence that the whole order is ready.
+</RealExample>
+
+<EvaluationCheck>
+Can two domain experts classify the same sample records consistently? Can the system explain the difference between a type definition, a sourced fact and an inferred conclusion? Test an absent fact as well as a contradictory one.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Data modelling and data engineering",href:"/software-engineering-fundamentals/data-modelling-and-data-engineering/"},{label:"Ontology engineering in practice",href:"/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Knowledge bases, graphs and semantic layers",href:"/building-deploying-ai-applications/knowledge-bases-graphs-and-semantic-layers/"}]} />
+
+<SourceNote>
+This page extends the foundation material with knowledge-representation concepts. Standards background: <a href="https://www.w3.org/TR/owl2-overview/">OWL 2 overview</a> and <a href="https://www.w3.org/TR/skos-primer/">SKOS primer</a>. Continue through the <a href="/start-here/suggested-learning-paths/#ontology-and-grounded-knowledge-path">ontology learning path</a>.
+</SourceNote>

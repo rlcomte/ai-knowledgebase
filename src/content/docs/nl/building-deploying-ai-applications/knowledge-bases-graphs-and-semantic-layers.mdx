@@ -1,0 +1,68 @@
+---
+title: "Kennisbanken, kennisgrafen en semantische lagen"
+description: "Verbind domeindefinities, bronfeiten en bedrijfsmetrics zonder betekenis, opslag en retrieval te verwarren."
+area: "AI-applicaties bouwen en uitrollen"
+order: 11.1
+tags: ["architecture","data","ontologies"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 11.1
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Kennisbank en kennisgraaf">
+Een kennisbank is een beheerde verzameling kennis om vragen te beantwoorden of beslissingen te ondersteunen. In AI-applicaties kan deze documenten, records, regels of gestructureerde uitspraken bevatten. Een kennisgraaf maakt entiteiten en hun relaties expliciet. Een ontologie geeft gedeelde betekenis aan die typen en relaties; een semantische laag definieert consistente bedrijfsconcepten en vaak metrics op onderliggende data.
+</Definition>
+
+## Verschillende verantwoordelijkheden
+
+| Laag | Retailvoorbeeld | Verantwoordelijkheid |
+| --- | --- | --- |
+| Bronbewijs | Een aankomstupdate van de vervoerder met tijdstempel | Vastleggen waar een claim vandaan komt |
+| Domeinmodel of ontologie | Een Zending vervoert Producten | Definiëren wat typen en relaties betekenen |
+| Feiten over instanties | S-17 vervoert P-42 | Specifieke claims weergeven met dat model |
+| Semantische metric | Een afgesproken definitie van “late bestelling” | Berekeningen consistent maken |
+| Retrieval en queries | Bestellingen vinden die van S-17 afhangen | Relevant bewijs selecteren en resultaten berekenen |
+
+Deze verantwoordelijkheden kunnen binnen één product of database vallen. Een graaf kan definities en feiten samen opslaan, of feiten via mappings naar bestaande tabellen bevragen. Een documentkennisbank vereist geen kennisgraaf en een graafdatabase levert niet automatisch een formele ontologie.
+
+## Identiteit, bewijs en tijd
+
+Entiteitsresolutie bepaalt of records naar hetzelfde ding verwijzen. Koppel de zendingsreferentie van de vervoerder aan het zendings-ID van het magazijn met een expliciete mapping. Houd onzekere matches gescheiden tot ze zijn beoordeeld. Een verkeerde samenvoeging kan een aannemelijk pad tussen niet-gerelateerde bestellingen opleveren.
+
+Bewaar bronidentificatoren, geldigheidstijdstippen en ingestietijdstippen. Een uitspraak die gisteren klopte, kan ongeschikt zijn voor een bezorgbeslissing van vandaag. “Vastgelegd op” en “geldig op” beantwoorden verschillende vragen. Bronvoorrang hoort gebaseerd te zijn op gedocumenteerde domeinautoriteit, niet op welke tekst het laatst is geëmbed.
+
+Onderscheid drie soorten kennis in traces:
+
+- **Aangeleverd:** een claim geïmporteerd uit een identificeerbare bron.
+- **Afgeleid:** een conclusie uit een vastgelegde regel of formele gevolgtrekking.
+- **Voorgesteld:** een kandidaatrelatie of classificatie die op beoordeling wacht.
+
+Een afgeleid resultaat moet de uitgangspunten en regelversie behouden. Een door een model geëxtraheerde uitspraak blijft een voorstel totdat het acceptatieproces van de applicatie die toelaat. Opslag in een graaf is op zichzelf geen verificatie.
+
+## De representatie kiezen
+
+Documenten passen goed wanneer het antwoord in beleidsteksten staat. Relationele queries zijn geschikt voor exacte filters, joins en aggregaties. Grafen helpen wanneer wisselende relatiepaden en afhankelijkheden de vragen domineren. Semantische lagen maken termen en berekeningen consistent over die routes. Combineer representaties wanneer evaluatie een voordeel aantoont.
+
+Het [overzicht van bedrijfsinitiatieven](/nl/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/) laat zien hoe Google, Microsoft en AWS delen van deze verantwoordelijkheden aanbieden. Vergelijk een specifieke functie met je vragen; behandel “contextgraaf” of “ontologie” niet als een volledige architectuurspecificatie.
+
+<EngineeringMode>
+Handhaaf toegangscontroles in bronqueries en retrieval, inclusief relatie-uitbreiding, aggregaties en gecachete resultaten. Een zichtbare entiteit mag geen afgeschermde buur onthullen via een antwoord of telling. Monitor mappingfouten, verouderde feiten en niet-onderbouwde relaties naast de retrievalkwaliteit.
+</EngineeringMode>
+
+<EvaluationCheck>
+Kan het systeem een antwoord herleiden tot bronrecords, een ontbrekende relatie onderscheiden van een onware relatie en uitleggen welke model- en metricdefinities het gebruikte? Test een verkeerde entiteitssamenvoeging, een verouderd tijdstempel en een ontoegankelijk gerelateerd record.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Embeddings, vector search, grafen en semantische lagen",href:"/nl/building-deploying-ai-applications/embeddings-vector-search-graphs-and-semantic-layers/"},{label:"Ontologieën in RAG, CAG, GraphRAG en KAG",href:"/nl/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/"},{label:"Ontologieën en kennisrepresentatie",href:"/nl/software-engineering-fundamentals/ontologies-and-knowledge-representation/"}]} />
+
+<SourceNote>
+Verder lezen: de <a href="https://www.w3.org/TR/rdf11-primer/">RDF-inleiding</a> over graafuitspraken en identificatoren. De lagen en keuzerichtlijnen hierboven zijn een conceptuele synthese, geen claim dat alle kennisbanken van leveranciers dezelfde implementatie hebben.
+</SourceNote>

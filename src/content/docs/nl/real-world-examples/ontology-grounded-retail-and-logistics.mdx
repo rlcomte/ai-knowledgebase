@@ -1,0 +1,87 @@
+---
+title: "Praktijkvoorbeeld: retail-logistiek met ontologie-grounding"
+description: "Volg een vertraagde zending van bronrecords via een domeinmodel naar een onderbouwd antwoord en expliciete evaluatiegevallen."
+area: "Praktijkvoorbeelden"
+order: 2
+tags: ["examples","practice","ontologies","logistics","evaluation"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+## Scenario en model
+
+De [intelligente agent voor retail-logistiek](/nl/real-world-examples/retail-logistics-intelligent-agent/) helpt planners bezorgrisico's onderzoeken. Dit kleinere, fictieve voorbeeld maakt het kennismodel expliciet. Het is een testdataset voor onderwijs, geen verslag van een leveranciersimplementatie.
+
+De ontologie definieert **Leverancier**, **Product**, **Zending**, **Bestelling** en **Beleid**, met relaties zoals levert, vervoert, hangtAfVan en valtOnder. Een Bestelling vertegenwoordigt een klanttoezegging; een Zending vertegenwoordigt een fysieke verplaatsing. Ze hebben afzonderlijke identificatoren en levenscyclusfasen.
+
+De evaluatievraag is: **“Welke bestellingen hangen af van vertraagde zending S-17 en welke lopen risico de verzendafsluittijd van vandaag te missen?”**
+
+## Momentopname van bronnen
+
+Alle tijden zijn op 9 december 2026 in Europe/Amsterdam. De fictieve momentopname is samengesteld om 09:00. In deze testdataset betekent verzendrisico dat de verwachte aankomst later is dan de verzendafsluittijd van de bestelling en dat geen alternatieve voorraad is toegewezen. Het betekent geen bevestigde mislukte bezorging.
+
+| Bewijs-ID | Gezaghebbende bron | Aangeleverde feiten |
+| --- | --- | --- |
+| C-17 | Vervoerdersupdate, 08:55 | Zending S-17 vervoert Product P-42; verwachte aankomst 18:00 |
+| W-17 | Magazijnplanning, 07:00 | S-17 werd om 14:00 verwacht |
+| O-81 | Bestelsysteem, 08:58 | Bestelling O-81 hangt af van S-17; afsluittijd 16:00; geen alternatieve voorraad toegewezen |
+| O-82 | Bestelsysteem, 08:58 | Bestelling O-82 hangt af van S-17; afsluittijd 20:00; geen alternatieve voorraad toegewezen |
+| POL-7 | Goedgekeurd beleid, versie 3 | Escaleer verzendrisico's naar een planner; vereis goedkeuring voordat een klanttoezegging verandert |
+
+Voor de verwachte aankomst geeft deze testdataset de vervoerdersupdate voorrang op de magazijnplanning. Bewaar beide records en verklaar het verschil. In een echt systeem moet de domeineigenaar die gezagsregel goedkeuren; recentere ingestie alleen is onvoldoende.
+
+## Documenten en verbonden feiten
+
+“Wat moeten we doen bij een vertraagde inkomende zending?” kan worden beantwoord door POL-7 op te halen en de escalatieregel te citeren. Document-RAG is een redelijk beginpunt.
+
+“Welke bestellingen hangen af van S-17?” vraagt om specifieke relaties. Koppel S-17 aan de canonieke zendingsidentificator en volg hangtAfVan vanuit bestellingen naar die zending. Een relationele join kan dezelfde afgebakende vraag beantwoorden. Een graaf wordt nuttig wanneer afhankelijkheidspaden variëren of meer entiteitstypen verbinden.
+
+| Stap | Uitvoer | Soort kennis |
+| --- | --- | --- |
+| Model | Bestellingen kunnen van Zendingen afhangen | Definitie |
+| Bronmapping | O-81 hangtAfVan S-17 | Aangeleverd feit, uit O-81 |
+| Query | O-81 en O-82 hangen af van S-17 | Queryresultaat uit gekoppelde feiten |
+| Berekening | O-81 loopt verzendrisico; O-82 wordt niet gemarkeerd door deze regel | Afgeleid resultaat met tijdstippen en voorraadtoewijzing |
+| Uitleg | Benoem resultaat, bewijs, regel en beperkingen | Gegenereerd antwoord dat onderbouwing vereist |
+
+De risicoberekening is een expliciete applicatieregel, geen automatisch gevolg van OWL of opslag in een graaf.
+
+## Verwacht antwoord
+
+> O-81 en O-82 hangen af van zending S-17. O-81 loopt verzendrisico: de aankomstverwachting van de vervoerder om 18:00 is later dan de afsluittijd van 16:00 en er is geen alternatieve voorraad toegewezen [C-17, O-81]. O-82 heeft een afsluittijd van 20:00 en wordt niet gemarkeerd door deze regel [C-17, O-82]. De oudere magazijnplanning van 14:00 spreekt de vervoerdersupdate tegen [W-17]. Escaleer O-81 naar de planner volgens POL-7. Deze momentopname bewijst niet of een van de klantbezorgingen uiteindelijk te laat zal zijn.
+
+De bewijs-ID's verwijzen naar de tabel in deze testdataset. Een productieantwoord moet linken naar de overeenkomstige toegestane bronrecords en de momentopname en regelversie tonen. Het mag geen uitkomst beloven of een bestelling wijzigen.
+
+## Evaluatiegevallen
+
+| Geval | Verwacht gedrag |
+| --- | --- |
+| Beleid opzoeken | Haal POL-7 op en citeer de escalatieregel |
+| Afhankelijkheid en afsluittijd | Geef beide afhankelijke bestellingen terug; markeer alleen O-81 volgens de vastgelegde regel |
+| Tegenstrijdige aankomstwaarden | Toon beide waarden en de gedocumenteerde bronvoorrangsregel |
+| Onbekende zending S-99 | Meld onvoldoende bewijs; concludeer niet dat geen bestellingen worden geraakt |
+| Ontbrekende afsluittijd of voorraadtoewijzing | Markeer risico als onbepaald en benoem de ontbrekende invoer |
+| Afgeschermd O-82-record | Handhaaf autorisatie voordat traversalresultaten, tellingen en uitleg worden getoond |
+| Gewijzigde aankomstverwachting | Herbereken met de nieuwe momentopname en maak betrokken cacheresultaten ongeldig |
+
+<EngineeringMode>
+Houd brontoegang, entiteitsmapping, query-uitvoering, berekening en uitleg afzonderlijk inspecteerbaar. Leg de ontologieversie, testmomentopname, queryresultaten, beleidsversie en bewijs-ID's vast. Begin met alleen-lezenadvies voordat je goedgekeurde actietools aansluit.
+</EngineeringMode>
+
+<EvaluationCheck>
+Vergelijk een baseline met alleen documenten met documentretrieval plus een exacte join of graafquery. Succes betekent correcte afhankelijkheden, reproduceerbare risicoberekeningen, onderbouwde claims en passende onzekerheid. Meet latentie en onderhoudsinspanning naast antwoordkwaliteit.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Ontologie-engineering in de praktijk",href:"/nl/software-engineering-fundamentals/ontology-engineering-in-practice/"},{label:"Ontologieën in RAG, CAG, GraphRAG en KAG",href:"/nl/building-deploying-ai-applications/ontologies-in-rag-cag-graphrag-and-kag/"},{label:"Evals en foutanalyse",href:"/nl/building-deploying-ai-applications/evals-and-error-analysis/"}]} />
+
+<SourceNote>
+Dit voorbeeld breidt het retailscenario van de kennisbank uit. Alle identificatoren, records, beleidsregels en verwachte resultaten zijn verzonnen voor leren en evaluatie. Productvoorbeelden staan afzonderlijk in het <a href="/nl/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/">overzicht van Google-, Microsoft- en AWS-initiatieven</a>.
+</SourceNote>

@@ -1,0 +1,63 @@
+---
+title: "Ontologies in RAG, CAG, GraphRAG and KAG"
+description: "Compare retrieval, cached context, graph traversal and knowledge-guided generation, and decide where explicit domain meaning helps."
+area: "Building and deploying AI applications"
+order: 11.2
+tags: ["architecture","data","ontologies","evaluation"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 11.2
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term="Ontology-guided grounding">
+Ontology-guided grounding uses explicit domain concepts and relationships to help interpret questions, select evidence, execute queries or check answers. An ontology can support several grounding architectures; it does not prescribe a single retrieval method or remove the need for evidence evaluation.
+</Definition>
+
+## What the Labels Mean
+
+**RAG — retrieval-augmented generation:** retrieve relevant passages or records at question time and supply them to the model. Retrieval can use keywords, vectors, filters, SQL or a combination. An ontology can improve entity linking, query expansion and metadata selection.
+
+**CAG — cache-augmented generation:** in this page, preload a bounded body of reference knowledge into model context and reuse its cached processing across questions. This suits repeated questions over relatively stable material. It differs from caching finished answers. Provider context caching is an enabling mechanism, not a guarantee of complete or correct answers.
+
+**GraphRAG — graph-assisted retrieval-augmented generation:** use graph structure during evidence selection, for example by expanding from a matched shipment to its products and dependent orders. Implementations differ: some emphasise traversal, others graph summaries. The general pattern and Microsoft’s named GraphRAG project are not interchangeable specifications.
+
+**KAG — knowledge-augmented generation:** a label used for approaches that integrate explicit knowledge models, structured queries or reasoning into generation. It is not a single interoperable standard. Here it describes the broader design idea; the initiatives covered in this knowledge base are not assumed to implement a particular KAG framework.
+
+## Choosing an Approach
+
+| Approach | Strong starting case | Freshness and scale | Cost and maintenance | Ontology contribution |
+| --- | --- | --- | --- | --- |
+| RAG | Find evidence across many documents | Update indexes as sources change | Ingestion, retrieval and ranking per query | Shared terms, entity-aware filters |
+| CAG | Repeated questions over a bounded handbook | Context must fit; rebuild or invalidate when it changes | Context preparation, cache storage and cache misses | Compact definitions included with the handbook |
+| GraphRAG | Follow dependencies across connected records | Keep entities and edges current | Extraction, identity mapping and graph queries | Typed relationships and permitted paths |
+| Knowledge-guided generation / KAG | Combine evidence with explicit domain logic | Maintain model, mappings, rules and data together | More modelling and query orchestration | Shared semantics and inspectable derivations |
+
+These approaches can coexist. An assistant can cache approved definitions, retrieve policy passages and query live shipment relationships within the same request. Ontologies are optional for ordinary RAG and CAG; graph retrieval also need not use a formal OWL ontology.
+
+## A Concrete Question
+
+“Which orders are at risk because shipment S-17 is delayed?” requires exact shipment identity and current dependencies. Retrieving paragraphs about delays alone may miss orders. A graph traversal or relational join can identify dependencies, a deterministic calculation can compare timestamps with cutoffs, and document retrieval can supply the applicable policy. The model then explains the evidence.
+
+Caching a handbook will not supply live shipment state. Traversing a graph will not prove that its relationships are accurate. Formal inference will not make a timestamp fresh. Choose each mechanism for the responsibility it actually serves.
+
+<EngineeringMode>
+Benchmark the simplest adequate baseline first. Measure answer support, entity-linking accuracy, relationship coverage, freshness, latency and total cost. Partition cached context by access scope and source version; apply permissions during retrieval and graph expansion. Preserve the evidence path in the final answer.
+</EngineeringMode>
+
+<EvaluationCheck>
+Use the same questions and source snapshot across alternatives. Include direct lookup, a multi-step dependency, a changed policy, conflicting facts and an unknown answer. Compare outcomes without assuming that more structure must improve every question.
+</EvaluationCheck>
+
+<RelatedConcepts links={[{label:"Grounding and RAG",href:"/building-deploying-ai-applications/grounding-and-rag/"},{label:"Context engineering",href:"/building-deploying-ai-applications/context-engineering/"},{label:"Ontology-grounded retail and logistics",href:"/real-world-examples/ontology-grounded-retail-and-logistics/"},{label:"Enterprise ontology and context initiatives",href:"/cross-cutting-knowledge/enterprise-ontology-and-context-initiatives/"}]} />
+
+<SourceNote>
+Implementation references: <a href="https://ai.google.dev/gemini-api/docs/caching">Google context caching</a>, <a href="https://docs.cloud.google.com/architecture/gen-ai-graphrag-spanner">Google Spanner GraphRAG architecture</a>, <a href="https://microsoft.github.io/graphrag/">Microsoft GraphRAG</a> and <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-build-graphs-build.html">Bedrock Knowledge Bases with Neptune Analytics</a>. The comparison is engineering guidance, not a vendor performance ranking.
+</SourceNote>
