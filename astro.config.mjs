@@ -41,7 +41,10 @@ export default defineConfig({
           translations: {
             nl: 'Begin hier'
           },
-          items: [{ autogenerate: { directory: 'start-here' } }]
+          items: [
+            { autogenerate: { directory: 'start-here' } },
+            { label: 'Topic status', translations: { nl: 'Topicstatus' }, link: '/status/' }
+          ]
         },
         {
           label: 'Building and deploying AI applications',
@@ -84,14 +87,6 @@ export default defineConfig({
             nl: 'Praktijkvoorbeelden'
           },
           items: [{ autogenerate: { directory: 'real-world-examples' } }]
-        },
-        { label: 'Topic status', translations: { nl: 'Topicstatus' }, link: '/status/' },
-        {
-          label: 'Social AI',
-          translations: {
-            nl: 'Sociale AI'
-          },
-          items: [{ autogenerate: { directory: 'social-ai' } }]
         }
       ],
       head: [
