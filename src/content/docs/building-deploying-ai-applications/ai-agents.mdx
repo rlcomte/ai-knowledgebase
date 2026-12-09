@@ -1,0 +1,67 @@
+---
+title: "AI Agents"
+description: "What an AI agent is, how it observes and acts toward a goal, and how it differs from a model, chatbot or fixed workflow."
+area: "Building and deploying AI applications"
+order: 13
+tags: ["foundation","agents","architecture"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 13
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import KeyIdea from '@components/KeyIdea.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term={"AI Agent"}>
+An AI agent is a system that observes its environment, uses AI to select actions toward a goal and uses feedback from those actions to decide what to do next. It operates with some autonomy within defined boundaries. In an LLM-based agent, a language model helps choose the next step, while surrounding software supplies context, executes permitted actions and controls the process.
+</Definition>
+
+<KeyIdea>
+<strong>Core loop:</strong> observe context -> reason about the next step -> act -> inspect the result -> update the plan -> stop or continue.
+Ask for help or approval when needed. This is the same cycle described in <a href="/using-coding-agents/the-agent-loop/">The Agent Loop</a>.
+</KeyIdea>
+
+## Why It Matters
+
+The agent is the complete acting system, including its model, tools and runtime. An LLM can generate a plan without carrying it out. An agent can use tools to search documents, inspect an order or change a file, then use the observed result to choose its next action. Agents also exist outside language applications, including robotics and game-playing systems.
+
+Terminology varies. In this knowledge base, the useful distinction for LLM applications is who determines the next step:
+
+| System | How work proceeds |
+| --- | --- |
+| Model call | Produces an output from the supplied input. |
+| Fixed workflow | Application code determines the sequence of model calls and tools. |
+| AI agent | The model selects next steps within the application's controls, adapting to feedback. |
+
+A chatbot is a conversational interface; it may be backed by a single model call, a fixed workflow or an agent. A tool call alone does not establish an agent loop.
+
+## From Goal to Controlled Action
+
+A practical agent needs a goal and completion criteria, relevant observations, available actions and state that tracks progress. Its harness connects these elements and enforces permissions, step limits and human intervention. Persistent memory and multiple agents are optional design choices.
+
+Autonomy is a design choice: an agent may investigate independently while requiring approval before changing records. Choosing actions does not imply consciousness, human judgement or guaranteed correctness.
+
+<EngineeringMode>
+Define what the agent may observe, decide and change. Keep permission checks in application code, capture tool results and set cost, time and stopping limits. Use an agent when the next step depends on discoveries during the task; prefer a simpler workflow when the path is already known.
+</EngineeringMode>
+
+<EvaluationCheck>
+Test whether the agent reaches a verifiable outcome, adapts to a failed tool call, respects its permissions and stops or escalates when it cannot progress. Inspect action traces as well as the final answer.
+</EvaluationCheck>
+
+<RealExample>
+For a delayed-order enquiry, a support agent looks up the order and shipment, notices that tracking is missing, checks the carrier service and proposes a resolution. It asks for approval before issuing a refund. The feedback from each lookup shapes its next step; a chatbot that only explains the delivery policy does not perform this task.
+</RealExample>
+
+<RelatedConcepts links={[{"label":"Agent Security and Policy Enforcement","href":"/building-deploying-ai-applications/agent-security-and-policy-enforcement/"},{"label":"Tool Calling and MCP","href":"/building-deploying-ai-applications/tool-calling-and-mcp/"},{"label":"Agentic Workflows and Harnesses","href":"/building-deploying-ai-applications/agentic-workflows-and-harnesses/"},{"label":"Human Oversight and Guardrails","href":"/building-deploying-ai-applications/human-oversight-and-guardrails/"},{"label":"The Agent Loop","href":"/using-coding-agents/the-agent-loop/"}]} />
+
+<SourceNote>
+Further study: Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>, for the distinction between predefined workflows and model-directed agents.
+</SourceNote>

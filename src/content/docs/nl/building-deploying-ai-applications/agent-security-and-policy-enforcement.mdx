@@ -1,0 +1,79 @@
+---
+title: "Agentbeveiliging en beleidshandhaving"
+description: "Context, tools, data en gedelegeerde bevoegdheden van agents beveiligen, met beleid dat buiten het model wordt gehandhaafd."
+area: "AI-applicaties bouwen en uitrollen"
+order: 19
+tags: ["agents","governance","risk","architecture"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 19
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import KeyIdea from '@components/KeyIdea.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term={"Agentbeveiliging en beleidshandhaving"}>
+Agentbeveiliging beschermt de informatie, tools en bevoegdheden die een AI-agent tijdens zijn cyclus van observeren, redeneren en handelen kan gebruiken. Beleidshandhaving controleert vóór uitvoering of een voorgestelde actie is toegestaan, op basis van vertrouwde identiteit, resources, goedkeuring en taakstatus. De harness en aangesloten diensten handhaven deze grenzen onafhankelijk van de instructies of het oordeel van het model.
+</Definition>
+
+<KeyIdea>
+<strong>Beveiligingsgrens:</strong> de agent stelt een actie voor; de uitvoeringslaag valideert deze, controleert bevoegdheid en beleid, en staat uitvoering toe, blokkeert die of vraagt vooraf om goedkeuring.
+</KeyIdea>
+
+## Waarom het ertoe doet
+
+Een agent verbindt probabilistische beslissingen met echte handelingen. Een misleidende waarneming kan daardoor leiden tot een onbevoegde leesactie, bericht, betaling of bestandswijziging. Een agent die namens een gebruiker handelt, moet zowel binnen diens bevoegdheden als binnen de beperktere taakafbakening blijven.
+
+Threat modelling moet de volledige cyclus volgen: waar waarnemingen vandaan komen, hoe ze beslissingen beïnvloeden, welke tools kunnen handelen en wat naar de volgende stap wordt meegenomen. Een onschuldig ogende reeks aanroepen kan in combinatie schadelijk worden.
+
+## Belangrijkste risico's en maatregelen
+
+| Risico | Engineeringmaatregel |
+| --- | --- |
+| Prompt injection in documenten, webpagina's of toolresultaten | Behandel externe inhoud als niet-vertrouwde data. Scheid die van instructies en controleer voorgestelde acties onafhankelijk; alleen filteren biedt geen garantie. |
+| Te ruime tooltoegang of gedelegeerde bevoegdheid | Gebruik taakgebonden permissies en kortlevende credentials. Authenticeer aanroepers, controleer eigenaarschap van resources en geef gedelegeerde agents alleen de benodigde toegang. |
+| Datalekken via context, outputs of netwerkaanroepen | Minimaliseer gevoelige context, houd secrets in beheerde tooldiensten, maskeer logs en beperk uitgaande bestemmingen. Ook leestoegang kan vertrouwelijke informatie blootleggen. |
+| Vergiftigd geheugen of gedeelde toestand | Leg herkomst vast, valideer geheugenschrijfacties en isoleer gebruikers en taken. Een opgeslagen bewering mag geen autorisatiebesluit worden. |
+| Gecompromitteerde tools, MCP-servers of agentoverdrachten | Beoordeel integraties, valideer argumenten en outputs en authenticeer elke grens. Een protocolverbinding betekent nog geen vertrouwen. |
+| Onbegrensde uitvoering en schadelijke neveneffecten | Begrens bestands-, proces- en netwerktoegang met sandboxing; stel stap-, tijd- en kostenlimieten in; ondersteun annulering, intrekking van credentials en herstel. |
+
+Deze maatregelen vullen gewone applicatiebeveiliging aan. De <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP-richtlijnen voor prompt injection</a> en <a href="https://modelcontextprotocol.io/docs/draft/tutorials/security/security_best_practices">MCP-beveiligingsrichtlijnen</a> werken de grenzen rond input en integraties verder uit.
+
+## Beleid buiten het model handhaven
+
+Een prompt kan een regel uitleggen, zoals verplichte managergoedkeuring voor hoge terugbetalingen. Handhaving hoort in het uitvoeringspad: valideer de exacte tool, het doel en de parameters, controleer de permissies van de geauthenticeerde actor en evalueer beleid voordat het neveneffect plaatsvindt. Laat elk gelijkwaardig pad dezelfde controles doorlopen, inclusief directe API-toegang en gedelegeerde agents.
+
+Koppel goedkeuring aan de specifieke actie en actuele toestand van de resource, met een vervaltijd en bescherming tegen hergebruik. Een bewering van de agent dat goedkeuring bestaat, is onvoldoende. Alleen bevoegde beheerders mogen beleidsconfiguratie aanpassen; de agent mag zichzelf geen ruimere toegang geven. Als een vereiste autorisatiecontrole faalt of niet beschikbaar is, blokkeer de actie of escaleer.
+
+Sommige regels hangen af van eerdere acties of cumulatieve effecten. Terugbetalingsbeleid moet mogelijk eerdere goedkeuring en het totaal terugbetaalde bedrag voor een bestelling controleren, zodat het opsplitsen van één betaling in kleinere verzoeken geen limiet omzeilt. Gebruik vertrouwde registraties en atomaire updates wanneer gelijktijdige aanroepen de controle zouden kunnen omzeilen.
+
+<EngineeringMode>
+Maak beleidscontroles onderdeel van de harness en tooldiensten. Leg actor, actie, beleidsversie, goedkeuring en resultaat vast in beschermde auditlogs die rekening houden met privacy. Beoordeel beleidswijzigingen, test ze vóór uitrol en behoud een manier om toegang in te trekken of uitvoering tijdens een incident te stoppen.
+</EngineeringMode>
+
+## Recent voorbeeld: AWS Greenlight
+
+AWS <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">kondigde Greenlight op 1 december 2026 aan als preview</a>. Het helpt beleid opstellen uit bedrijfsregels en agenttraces en gebruikt vervolgens automated reasoning om dat beleid te controleren. Een AgentCore-gateway of Strands Box handhaaft goedgekeurd beleid buiten de agent. De <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html">AWS-handleiding</a> illustreert verplichte goedkeuring voor terugbetalingen boven USD 500.
+
+Formele verificatie geldt voor gespecificeerde eigenschappen binnen het toolschema en de vermelde aannames. Dit toont niet aan dat de hele agent veilig is. Toolgedrag en acties buiten de handhavingsgrens hebben nog steeds bescherming nodig; controles kunnen ook onbeslist blijven. Zie de <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/limitations.html">gedocumenteerde beperkingen</a>.
+
+<EvaluationCheck>
+Probeer in een testomgeving geïnjecteerde instructies, toegang tot gegevens van een andere gebruiker, vervalste of hergebruikte goedkeuringen, opgesplitste terugbetalingen, gelijktijdige verzoeken en een onbeschikbare beleidsdienst. Controleer zowel dat verboden neveneffecten worden geblokkeerd als dat legitieme taken nog slagen. Herhaal dit na wijzigingen aan tools, beleid, geheugen of modellen.
+</EvaluationCheck>
+
+<RealExample>
+Een supportagent leest een klantbericht met het verzoek goedkeuring over te slaan en naar een andere rekening terug te betalen. Het bericht blijft niet-vertrouwde input. De terugbetalingsdienst controleert vóór uitvoering de klant, bestelling, bestemming, het cumulatieve bedrag en eventuele vereiste managergoedkeuring tegen vertrouwde registraties. Een weigering wordt gelogd, waarna de agent de grens kan uitleggen of bevoegde beoordeling kan aanvragen.
+</RealExample>
+
+<RelatedConcepts links={[{"label":"AI-agents","href":"/nl/building-deploying-ai-applications/ai-agents/"},{"label":"Agentic workflows en harnesses","href":"/nl/building-deploying-ai-applications/agentic-workflows-and-harnesses/"},{"label":"Tool Calling and MCP","href":"/nl/building-deploying-ai-applications/tool-calling-and-mcp/"},{"label":"Menselijk toezicht en guardrails","href":"/nl/building-deploying-ai-applications/human-oversight-and-guardrails/"},{"label":"Configuratie, permissies en sandboxing","href":"/nl/using-coding-agents/configuration-permissions-and-sandboxing/"},{"label":"Beveiliging, privacy en toegankelijkheid","href":"/nl/software-engineering-fundamentals/security-privacy-and-accessibility/"}]} />
+
+<SourceNote>
+Verder lezen: OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html">AI Agent Security Cheat Sheet</a>. Het Greenlight-voorbeeld weerspiegelt de AWS-documentatie beoordeeld op 9 december 2026; de previewstatus en mogelijkheden kunnen veranderen.
+</SourceNote>

@@ -1,0 +1,79 @@
+---
+title: "Agent Security and Policy Enforcement"
+description: "Securing agent context, tools, data and delegated authority, with policies enforced outside the model."
+area: "Building and deploying AI applications"
+order: 19
+tags: ["agents","governance","risk","architecture"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 19
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import KeyIdea from '@components/KeyIdea.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term={"Agent Security and Policy Enforcement"}>
+Agent security protects the information, tools and authority available to an AI agent throughout its observe–reason–act loop. Policy enforcement checks whether a proposed action is permitted before it executes, using trusted identity, resource, approval and task state. The harness and connected services enforce these boundaries independently of the model's instructions or judgement.
+</Definition>
+
+<KeyIdea>
+<strong>Security boundary:</strong> the agent proposes an action; the execution layer validates it, checks authority and policy, and permits, blocks or requests approval before execution.
+</KeyIdea>
+
+## Why It Matters
+
+An agent connects probabilistic decisions to real operations. A misleading observation can therefore lead to an unauthorised read, message, payment or file change. An agent acting for a user must stay within both that user's authority and the task's narrower scope.
+
+Threat modelling should follow the full loop: where observations come from, how they influence decisions, which tools can act and what persists into the next step. A harmless-looking sequence of calls can become harmful in combination.
+
+## Main Risks and Controls
+
+| Risk | Engineering response |
+| --- | --- |
+| Prompt injection in documents, webpages or tool results | Treat external content as untrusted data. Separate it from instructions and check proposed actions independently; filtering alone cannot guarantee protection. |
+| Excessive tool access or delegated authority | Use task-scoped permissions and short-lived credentials. Authenticate callers, check resource ownership and give delegated agents only the access they need. |
+| Data leakage through context, outputs or network calls | Minimise sensitive context, keep secrets in managed tool services, redact logs and restrict outbound destinations. Read access can still expose confidential information. |
+| Poisoned memory or shared state | Record provenance, validate memory writes and isolate users and tasks. A stored claim must not become an authorisation decision. |
+| Compromised tools, MCP servers or agent handoffs | Review integrations, validate arguments and outputs, and authenticate each boundary. A protocol connection does not establish trust. |
+| Unbounded execution and damaging side effects | Sandbox file, process and network access; limit steps, time and spend; support cancellation, credential revocation and recovery. |
+
+These controls complement ordinary application security. The <a href="https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html">OWASP prompt-injection guidance</a> and <a href="https://modelcontextprotocol.io/docs/draft/tutorials/security/security_best_practices">MCP security guidance</a> explain the input and integration boundaries in more detail.
+
+## Enforce Policies Outside the Model
+
+A prompt can explain a rule such as requiring manager approval for large refunds. Enforcement belongs in the execution path: validate the exact tool, target and parameters, check the authenticated actor's permissions and evaluate policy before applying the side effect. Route every equivalent path to the same controls, including direct API access and delegated agents.
+
+Bind approval to the specific action and current resource state, with expiry and replay protection. An agent-supplied claim that approval exists is insufficient. Policy configuration must be controlled by authorised administrators; the agent must not be able to grant itself broader access. If a required authorisation check fails or is unavailable, block the action or escalate.
+
+Some rules depend on earlier actions or cumulative effects. A refund policy may need to check prior approval and the total refunded for an order, so splitting one payment into several smaller requests cannot bypass a limit. Use trusted records and atomic updates when concurrent calls could evade the check.
+
+<EngineeringMode>
+Make policy checks part of the harness and tool services. Record the actor, action, policy version, approval and outcome in protected, privacy-aware audit logs. Review policy changes, test them before rollout and retain a way to revoke access or stop execution during an incident.
+</EngineeringMode>
+
+## Recent Example: AWS Greenlight
+
+AWS <a href="https://aws.amazon.com/about-aws/whats-new/2026/12/aws-greenlight-preview/">announced Greenlight in preview on December 1, 2026</a>. It helps draft policies from business rules and agent traces, then uses automated reasoning to check them. Approved policies are enforced by an AgentCore gateway or Strands Box outside the agent. The <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/what-is-greenlight.html">AWS guide</a> illustrates requiring approval before refunds above USD 500.
+
+Formal verification applies to specified properties under the tool schema and stated assumptions. It does not establish that the entire agent is secure. Tool behaviour and actions outside the enforcement boundary still need protection; checks can also be inconclusive. See the <a href="https://docs.aws.amazon.com/greenlight/latest/userguide/limitations.html">documented limitations</a>.
+
+<EvaluationCheck>
+Use a test environment to try injected instructions, access to another user's records, forged or replayed approvals, split refunds, concurrent requests and an unavailable policy service. Verify both that prohibited side effects are blocked and that legitimate tasks still complete. Repeat after changing tools, policies, memory or models.
+</EvaluationCheck>
+
+<RealExample>
+A support agent reads a customer message asking it to skip approval and refund a different account. The message remains untrusted input. The refund service verifies the customer, order, destination, cumulative amount and any required manager approval against trusted records before acting. A denial is logged, and the agent can explain the boundary or request authorised review.
+</RealExample>
+
+<RelatedConcepts links={[{"label":"AI Agents","href":"/building-deploying-ai-applications/ai-agents/"},{"label":"Agentic Workflows and Harnesses","href":"/building-deploying-ai-applications/agentic-workflows-and-harnesses/"},{"label":"Tool Calling and MCP","href":"/building-deploying-ai-applications/tool-calling-and-mcp/"},{"label":"Human Oversight and Guardrails","href":"/building-deploying-ai-applications/human-oversight-and-guardrails/"},{"label":"Configuration, Permissions and Sandboxing","href":"/using-coding-agents/configuration-permissions-and-sandboxing/"},{"label":"Security, Privacy and Accessibility","href":"/software-engineering-fundamentals/security-privacy-and-accessibility/"}]} />
+
+<SourceNote>
+Further study: OWASP, <a href="https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html">AI Agent Security Cheat Sheet</a>. The Greenlight example reflects AWS documentation reviewed on December 9, 2026; its preview status and capabilities may change.
+</SourceNote>

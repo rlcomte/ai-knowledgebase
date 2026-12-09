@@ -1,0 +1,67 @@
+---
+title: "AI-agents"
+description: "Wat een AI-agent is, hoe deze waarneemt en handelt om een doel te bereiken, en hoe deze verschilt van een model, chatbot of vaste workflow."
+area: "AI-applicaties bouwen en uitrollen"
+order: 13
+tags: ["foundation","agents","architecture"]
+lastReviewed: "2026-12-09"
+sidebar:
+  order: 13
+status: "new"
+lastModified: "2026-12-09"
+---
+
+import Definition from '@components/Definition.astro';
+import EngineeringMode from '@components/EngineeringMode.astro';
+import EvaluationCheck from '@components/EvaluationCheck.astro';
+import KeyIdea from '@components/KeyIdea.astro';
+import RealExample from '@components/RealExample.astro';
+import RelatedConcepts from '@components/RelatedConcepts.astro';
+import SourceNote from '@components/SourceNote.astro';
+
+<Definition term={"AI-agent"}>
+Een AI-agent is een systeem dat zijn omgeving waarneemt, AI gebruikt om acties te kiezen richting een doel en feedback uit die acties gebruikt om te bepalen wat het vervolgens doet. Het werkt met een zekere autonomie binnen vastgestelde grenzen. Bij een LLM-agent helpt een taalmodel de volgende stap te kiezen, terwijl de omringende software context levert, toegestane acties uitvoert en het proces beheert.
+</Definition>
+
+<KeyIdea>
+<strong>Kernlus:</strong> context observeren -> redeneren over de volgende stap -> handelen -> resultaat inspecteren -> plan bijwerken -> stoppen of doorgaan.
+Vraag waar nodig om hulp of goedkeuring. Dit is dezelfde cyclus als beschreven in <a href="/nl/using-coding-agents/the-agent-loop/">De agent loop</a>.
+</KeyIdea>
+
+## Waarom het ertoe doet
+
+De agent is het volledige handelende systeem, inclusief model, tools en runtime. Een LLM kan een plan genereren zonder het uit te voeren. Een agent kan tools gebruiken om documenten te doorzoeken, een bestelling te bekijken of een bestand te wijzigen, en vervolgens het waargenomen resultaat gebruiken om zijn volgende actie te kiezen. Agents bestaan ook buiten taaltoepassingen, zoals in robotica en spelende AI-systemen.
+
+De terminologie varieert. In deze kennisbank is voor LLM-toepassingen het nuttige onderscheid wie de volgende stap bepaalt:
+
+| Systeem | Hoe het werk verloopt |
+| --- | --- |
+| Modelaanroep | Produceert een output op basis van de aangeleverde input. |
+| Vaste workflow | Applicatiecode bepaalt de volgorde van modelaanroepen en tools. |
+| AI-agent | Het model kiest vervolgstappen binnen de controles van de applicatie en past die aan op basis van feedback. |
+
+Een chatbot is een gespreksinterface; daarachter kan een enkele modelaanroep, een vaste workflow of een agent zitten. Een toolaanroep op zichzelf vormt nog geen agent-loop.
+
+## Van doel naar gecontroleerd handelen
+
+Een praktische agent heeft een doel en afrondingscriteria nodig, relevante waarnemingen, beschikbare acties en toestand die de voortgang bijhoudt. De harness verbindt deze elementen en handhaaft permissies, staplimieten en menselijke tussenkomst. Blijvend geheugen en meerdere agents zijn optionele ontwerpkeuzes.
+
+Autonomie is een ontwerpkeuze: een agent kan zelfstandig onderzoek doen en toch goedkeuring nodig hebben om gegevens te wijzigen. Het kiezen van acties impliceert geen bewustzijn, menselijk beoordelingsvermogen of gegarandeerde juistheid.
+
+<EngineeringMode>
+Definieer wat de agent mag waarnemen, beslissen en wijzigen. Houd permissiecontroles in de applicatiecode, leg toolresultaten vast en stel kosten-, tijd- en stoplimieten in. Gebruik een agent wanneer de volgende stap afhangt van ontdekkingen tijdens de taak; kies een eenvoudigere workflow wanneer het pad al bekend is.
+</EngineeringMode>
+
+<EvaluationCheck>
+Test of de agent een verifieerbaar resultaat bereikt, zich aanpast aan een mislukte toolaanroep, zijn permissies respecteert en stopt of escaleert wanneer hij niet verder komt. Inspecteer actietraces naast het uiteindelijke antwoord.
+</EvaluationCheck>
+
+<RealExample>
+Bij een vraag over een vertraagde bestelling zoekt een supportagent de bestelling en verzending op, merkt op dat tracking ontbreekt, raadpleegt de vervoerdersdienst en stelt een oplossing voor. Hij vraagt goedkeuring voordat hij een terugbetaling uitvoert. De feedback uit elke opvraging bepaalt de volgende stap; een chatbot die alleen het bezorgbeleid uitlegt, voert deze taak niet uit.
+</RealExample>
+
+<RelatedConcepts links={[{"label":"Agentbeveiliging en beleidshandhaving","href":"/nl/building-deploying-ai-applications/agent-security-and-policy-enforcement/"},{"label":"Tool Calling and MCP","href":"/nl/building-deploying-ai-applications/tool-calling-and-mcp/"},{"label":"Agentic workflows en harnesses","href":"/nl/building-deploying-ai-applications/agentic-workflows-and-harnesses/"},{"label":"Menselijk toezicht en guardrails","href":"/nl/building-deploying-ai-applications/human-oversight-and-guardrails/"},{"label":"De agent-loop","href":"/nl/using-coding-agents/the-agent-loop/"}]} />
+
+<SourceNote>
+Verder lezen: Anthropic, <a href="https://www.anthropic.com/research/building-effective-agents">Building effective agents</a>, over het onderscheid tussen vooraf bepaalde workflows en door een model aangestuurde agents.
+</SourceNote>
